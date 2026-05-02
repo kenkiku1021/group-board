@@ -68,6 +68,7 @@ class SvgBoard {
 		this.#tool.strokeColor = color;
 		for(const obj of this.selectedObjects) {
 			obj.stroke = color;
+			this.#emitUpdateObject(obj);
 		}
 		m.redraw();
 	}
@@ -129,6 +130,10 @@ class SvgBoard {
 		m.redraw();
 	}
 
+	#emitUpdateObject(obj) {
+		this.#socket.emit("update_object", this.#id, obj.id, obj.serialize()); // サーバに更新したオブジェクトデータを送信
+	}
+
 	#initSocket() {
 		this.#socket.emit("join room", this.#id);
 		this.#socket.on("initial_objects", (objects) => {
@@ -141,6 +146,7 @@ class SvgBoard {
 			m.redraw();
 		});
 		this.#socket.on("new_object", (id, objData) => this.#newObject(id, objData));
+		this.#socket.on("update_object", (id, objData) => this.#updateObject(id, objData));
 		this.#socket.on("delete_object", (id) => this.#deleteObject(id));
 	}
 
@@ -149,6 +155,14 @@ class SvgBoard {
 			const obj = createShape(objData);
 			obj.board = this;
 			this.#objects.push(obj);
+			m.redraw();
+		}
+	}
+
+	#updateObject(id, objData) {
+		const obj = this.#objects.find(o => o.id === id);
+		if(obj) {
+			obj.update(JSON.parse(objData));
 			m.redraw();
 		}
 	}

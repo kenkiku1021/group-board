@@ -88,6 +88,9 @@ class AbstractShape {
 		return false;
 	}
 
+	update(obj) {
+	}
+
 	/**
 	 * オブジェクトの状態をシリアライズしてJSON文字列として返す
 	 */
@@ -150,6 +153,16 @@ class PathShape extends AbstractShape {
 		}).join(" ");
 	}
 
+	update(obj) {
+		super.update(obj);
+		if(obj.type === "path") {
+			this.#points = obj.points;
+			this.stroke = obj.stroke;
+			this.strokeWidth = obj.strokeWidth;
+			this.fill = obj.fill;
+		}
+	}
+
 	serialize() {
 		const data = {
 			id: this.id,
@@ -165,10 +178,7 @@ class PathShape extends AbstractShape {
 	deserialize(data) {
 		super.deserialize(data);
 		const obj = JSON.parse(data);
-		if(obj.type !== "path") {
-			throw new Error("Invalid type for PathShape deserialization");
-		}
-		this.#points = obj.points;
+		this.update(obj);
 	}
 
 	selectTest(x0, y0, x1, y1) {
@@ -239,6 +249,17 @@ class RectangleShape extends AbstractShape {
 		return this.#bottomRight[1] - this.#topLeft[1];
 	}
 
+	update(obj) {
+		super.update(obj);
+		if(obj.type === "rectangle") {
+			this.#topLeft = [obj.x, obj.y];
+			this.#bottomRight = [obj.x + obj.width, obj.y + obj.height];
+			this.stroke = obj.stroke;
+			this.strokeWidth = obj.strokeWidth;
+			this.fill = obj.fill;
+		}
+	}
+
 	serialize() {
 		const data = {
 			id: this.id,
@@ -257,11 +278,7 @@ class RectangleShape extends AbstractShape {
 	deserialize(data) {
 		super.deserialize(data);
 		const obj = JSON.parse(data);
-		if(obj.type !== "rectangle") {
-			throw new Error("Invalid type for RectangleShape deserialization");
-		}
-		this.#topLeft = [obj.x, obj.y];
-		this.#bottomRight = [obj.x + obj.width, obj.y + obj.height];
+		this.update(obj);
 	}
 
 	selectTest(x0, y0, x1, y1) {
@@ -327,6 +344,18 @@ class EllipseShape extends AbstractShape {
 		return this.#radiusY;
 	}
 
+	update(obj) {
+		super.update(obj);
+		if(obj.type === "ellipse") {
+			this.#center = [obj.cx, obj.cy];
+			this.#radiusX = obj.rx;
+			this.#radiusY = obj.ry;
+			this.stroke = obj.stroke;
+			this.strokeWidth = obj.strokeWidth;
+			this.fill = obj.fill;
+		}
+	}
+
 	serialize() {
 		const data = {
 			id: this.id,
@@ -345,12 +374,7 @@ class EllipseShape extends AbstractShape {
 	deserialize(data) {
 		super.deserialize(data);
 		const obj = JSON.parse(data);
-		if(obj.type !== "ellipse") {
-			throw new Error("Invalid type for EllipseShape deserialization");
-		}
-		this.#center = [obj.cx, obj.cy];
-		this.#radiusX = obj.rx;
-		this.#radiusY = obj.ry;
+		this.update(obj);
 	}
 
 	selectTest(x0, y0, x1, y1) {

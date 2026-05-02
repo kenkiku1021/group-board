@@ -33,6 +33,7 @@ export async function appendObjectToBoard(room, id, obj) {
         type: objData.type,
         content: obj,
         createdAt: now,
+        updatedAt: now,
     };
     const objectsRef = db.collection(BOARDS_COLLECTION).doc(room).collection(OBJECTS_SUBCOLLECTION);
     return await objectsRef.doc(id).set(data);
@@ -51,6 +52,24 @@ export async function getObjectsForBoard(room) {
         objects.push(doc.data());
     });
     return objects;
+}
+
+export async function updateObjectInBoard(room, id, obj) {
+    const db = getDb();
+    if (!db) {
+        console.warn('Firestore is not initialized. Skipping database operation.');
+        return;
+    }
+    const now = new Date();
+    const objData = JSON.parse(obj);
+    const data = {
+        id: id,
+        type: objData.type,
+        content: obj,
+        updatedAt: now,
+    };
+    const objectsRef = db.collection(BOARDS_COLLECTION).doc(room).collection(OBJECTS_SUBCOLLECTION);
+    return await objectsRef.doc(id).update(data);
 }
 
 export async function deleteObjectFromBoard(room, id) {

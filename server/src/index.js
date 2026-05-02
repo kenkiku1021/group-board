@@ -3,7 +3,7 @@ import cors from 'cors';
 import { createServer } from "node:http";
 import { Server } from 'socket.io';
 import apiRouter from './routers/api.js';
-import { appendObjectToBoard, deleteObjectFromBoard, getObjectsForBoard, testDb } from './db.js';
+import { appendObjectToBoard, deleteObjectFromBoard, getObjectsForBoard, updateObjectInBoard, testDb } from './db.js';
 
 const port = process.env.PORT || 8080;
 const app = express();
@@ -58,6 +58,14 @@ io.on('connection', (socket) => {
     io.to(room).emit("new_object", id, obj);
     appendObjectToBoard(room, id, obj).catch(err => {
         console.error('Error appending object to board:', err);
+    });
+  });
+
+  socket.on('update_object', (room, id, obj) => {
+    console.log(`update_object from ${socket.id} (room: ${room}) (id: ${id})`);
+    io.to(room).emit("update_object", id, obj);
+    updateObjectInBoard(room, id, obj).catch(err => {
+        console.error('Error updating object in board:', err);
     });
   });
 
