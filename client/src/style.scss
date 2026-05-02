@@ -1,0 +1,30 @@
+@import "bootstrap/scss/bootstrap";
+
+// Update the import directory to point to it‘s location within node_modules
+$bootstrap-icons-font-dir: "../node_modules/bootstrap-icons/font/fonts";
+// Import the Sass files as usual
+@import "bootstrap-icons/font/bootstrap-icons";
+
+body {
+	background-color: beige;
+}
+
+.svg-board {
+	margin-top: 10px;
+	margin-bottom: 10px;
+	width: 100%;
+	height: calc(100vh - 20px);
+	background-color: white;
+	touch-action: none; // for pointer events
+}
+
+.tool-buttons {
+	position: absolute;
+	top: 20px;
+	left: 20px;
+	z-index: 10;
+
+	button {
+		margin-right: 5px;
+	}
+}
